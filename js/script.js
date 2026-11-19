@@ -9,11 +9,22 @@ const scoreDisplay = document.getElementById("score");
 const timerDisplay = document.getElementById("timer");
 const finalScoreDisplay = document.getElementById("final-score");
 const gridContainer = document.getElementById("grid-container");
+const timerBar = document.getElementById("timer-bar");
+const hud = document.querySelector(".hud");
 
 let score = 0;
 let currentTime = 60;
 let currentLevel = 1;
 let timerInterval = null;
+
+const MAX_TIME = 60;
+
+/** Updates the timer number, the progress bar and the low-time warning. */
+function renderTimer() {
+    timerDisplay.textContent = currentTime;
+    timerBar.style.transform = `scaleX(${Math.max(currentTime, 0) / MAX_TIME})`;
+    hud.classList.toggle("low", currentTime <= 10);
+}
 
 /**
  * Shows only the screen selected.
@@ -69,7 +80,6 @@ function generateLevel(level) {
     for (let i = 0; i < totalItems; i++) {
         const item = document.createElement("div");
         item.classList.add("grid-item");
-        item.style.borderRadius = "8px";
 
         if (i === oddItemIndex) {
             item.style.backgroundColor = oddColor;
@@ -84,8 +94,8 @@ function generateLevel(level) {
 }
 
 /**
- * Gestisce il click su un elemento della griglia.
- * @param {Event} event L'evento del click
+ * Handles a click on a grid tile.
+ * @param {Event} event The click event
  */
 function handleItemClick(event) {
     if (event.target.dataset.correct === "true") {
@@ -93,8 +103,8 @@ function handleItemClick(event) {
         currentLevel++;
         scoreDisplay.textContent = score;
 
-        currentTime = Math.min(currentTime + 1, 60);
-        timerDisplay.textContent = currentTime;
+        currentTime = Math.min(currentTime + 1, MAX_TIME);
+        renderTimer();
         generateLevel(currentLevel);
     } else {
         gameOver();
@@ -104,9 +114,9 @@ function handleItemClick(event) {
 function startGame() {
     score = 0;
     currentLevel = 1;
-    currentTime = 60;
+    currentTime = MAX_TIME;
     scoreDisplay.textContent = score;
-    timerDisplay.textContent = currentTime;
+    renderTimer();
 
     showScreen("game-screen");
 
@@ -119,7 +129,7 @@ function startTimer() {
     clearInterval(timerInterval);
     timerInterval = setInterval(() => {
         currentTime--;
-        timerDisplay.textContent = currentTime;
+        renderTimer();
         if (currentTime <= 0) {
             gameOver();
         }

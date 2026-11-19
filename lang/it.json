@@ -1,8 +1,8 @@
 {
     "start-desc": "Trova il colore diverso!",
     "start-btn": "Inizia",
-    "score-g": "Punteggio: ",
-    "timer-g": "Tempo: ",
+    "score-g": "Punteggio",
+    "timer-g": "Tempo",
     "game-over": "Game Over",
     "go-desc": "Il tuo punteggio finale è:",
     "retry-btn": "Riprova"

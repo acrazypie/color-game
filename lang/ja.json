@@ -1,8 +1,8 @@
 {
     "start-desc": "違う色を見つけてください！",
     "start-btn": "スタート",
-    "score-g": "スコア: ",
-    "timer-g": "時間: ",
+    "score-g": "スコア",
+    "timer-g": "時間",
     "game-over": "ゲームオーバー",
     "go-desc": "最終スコア:",
     "retry-btn": "もう一度"
