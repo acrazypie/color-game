@@ -36,6 +36,8 @@ let resumeTimeout = null;
 let lastTickAt = 0;
 let msIntoSecond = 0;
 let state = "start"; // "start" | "playing" | "paused" | "over"
+let lastBoard = null; // the board on screen, for the app's game-over details
+let maxGridSize = 0;
 
 let bestScore = 0;
 let storeReady = false;
@@ -103,6 +105,8 @@ function generateLevel(level) {
     const oddColor = `rgb(${oddR}, ${oddG}, ${oddB})`;
 
     const oddItemIndex = Math.floor(Math.random() * totalItems);
+    lastBoard = { size: gridSize, base: baseColor, odd: oddColor, oddIndex: oddItemIndex };
+    maxGridSize = Math.max(maxGridSize, gridSize);
 
     for (let i = 0; i < totalItems; i++) {
         const item = document.createElement("div");
@@ -137,7 +141,7 @@ function handleItemClick(event) {
         generateLevel(currentLevel);
     } else {
         nativeHook("wrong");
-        gameOver();
+        gameOver("wrong", Array.prototype.indexOf.call(gridContainer.children, event.target));
     }
 }
 
@@ -149,12 +153,14 @@ function startGame() {
     renderTimer();
     setPausedOverlay(false);
     state = "playing";
+    maxGridSize = 0;
 
     showScreen("game-screen");
 
     startTimer();
 
     generateLevel(currentLevel);
+    nativeHook("start");
 }
 
 function stopTimer() {
@@ -168,7 +174,7 @@ function tick() {
     currentTime--;
     renderTimer();
     if (currentTime <= 0) {
-        gameOver();
+        gameOver("time");
     } else if (currentTime <= 10) {
         nativeHook("tick", currentTime);
     }
@@ -218,12 +224,25 @@ function quitGame() {
     showScreen("start-screen");
 }
 
-function gameOver() {
+/**
+ * Ends the game.
+ * @param {"time"|"wrong"} reason Why the game ended
+ * @param {number} [tappedIndex] The wrong tile that was tapped
+ */
+function gameOver(reason, tappedIndex = -1) {
     stopTimer();
     state = "over";
-    nativeHook("gameOver", score);
 
+    const previousBest = bestScore;
     const isNewBest = storeReady && score > bestScore;
+    nativeHook("gameOver", score, {
+        reason,
+        level: currentLevel,
+        maxGridSize,
+        previousBest,
+        isNewBest,
+        board: lastBoard && { ...lastBoard, tappedIndex },
+    });
     if (isNewBest) {
         bestScore = score;
         store.set("best", bestScore);
@@ -247,8 +266,16 @@ document.addEventListener("visibilitychange", () => {
 
 /* For the iOS / Android app (back button, going to the background). */
 window.ColorGame = {
+    start: startGame,
     pause: pauseGame,
     resume: resumeGame,
     quit: quitGame,
     state: () => state,
+    info: () => ({
+        score,
+        level: currentLevel,
+        gridSize: lastBoard ? lastBoard.size : 0,
+        time: currentTime,
+        best: bestScore,
+    }),
 };

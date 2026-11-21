@@ -14,9 +14,12 @@
     document.documentElement.dataset.platform = platform;
 
     /* Optional hooks for the app (haptics etc.). The app sets window.ColorNative
-       with any of: correct(), wrong(), tick(secondsLeft), gameOver(score),
-       newBest(score). Returns whatever the hook returns. In a browser there is
-       no window.ColorNative, so this does nothing and returns undefined. */
+       with any of: start(), correct(), wrong(), tick(secondsLeft),
+       gameOver(score, details), newBest(score). details = { reason: "time" |
+       "wrong", level, maxGridSize, previousBest, isNewBest, board: { size,
+       base, odd, oddIndex, tappedIndex } }. Returns whatever the hook
+       returns. In a browser there is no window.ColorNative, so this does
+       nothing and returns undefined. */
     function nativeHook(name) {
         var n = window.ColorNative;
         if (!n || typeof n[name] !== "function") return undefined;
