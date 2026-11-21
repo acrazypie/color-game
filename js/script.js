@@ -4,18 +4,45 @@ const gameOverScreen = document.getElementById("game-over-screen");
 
 const startButton = document.getElementById("start-button");
 const restartButton = document.getElementById("restart-button");
+const resumeButton = document.getElementById("resume-button");
 
 const scoreDisplay = document.getElementById("score");
 const timerDisplay = document.getElementById("timer");
 const finalScoreDisplay = document.getElementById("final-score");
+const bestScoreDisplay = document.getElementById("best-score");
+const gameOverTag = document.getElementById("game-over-tag");
+const newBestTag = document.getElementById("new-best-tag");
 const gridContainer = document.getElementById("grid-container");
+const pausedOverlay = document.getElementById("paused-overlay");
 const timerBar = document.getElementById("timer-bar");
 const hud = document.querySelector(".hud");
+
+/* App hooks (haptics); a no-op in browsers. See js/platform.js. */
+const nativeHook =
+    (window.ColorPlatform && window.ColorPlatform.nativeHook) ||
+    function () {};
+/* Saved values; plain localStorage in browsers. See js/store.js. */
+const store = window.ColorStore || {
+    get: () => null,
+    set: () => {},
+    whenReady: (fn) => fn(),
+};
 
 let score = 0;
 let currentTime = 60;
 let currentLevel = 1;
 let timerInterval = null;
+let resumeTimeout = null;
+let lastTickAt = 0;
+let msIntoSecond = 0;
+let state = "start"; // "start" | "playing" | "paused" | "over"
+
+let bestScore = 0;
+let storeReady = false;
+store.whenReady(() => {
+    bestScore = parseInt(store.get("best"), 10) || 0;
+    storeReady = true;
+});
 
 const MAX_TIME = 60;
 
@@ -98,15 +125,18 @@ function generateLevel(level) {
  * @param {Event} event The click event
  */
 function handleItemClick(event) {
+    if (state !== "playing") return;
     if (event.target.dataset.correct === "true") {
         score++;
         currentLevel++;
         scoreDisplay.textContent = score;
+        nativeHook("correct");
 
         currentTime = Math.min(currentTime + 1, MAX_TIME);
         renderTimer();
         generateLevel(currentLevel);
     } else {
+        nativeHook("wrong");
         gameOver();
     }
 }
@@ -117,6 +147,8 @@ function startGame() {
     currentTime = MAX_TIME;
     scoreDisplay.textContent = score;
     renderTimer();
+    setPausedOverlay(false);
+    state = "playing";
 
     showScreen("game-screen");
 
@@ -125,22 +157,98 @@ function startGame() {
     generateLevel(currentLevel);
 }
 
-function startTimer() {
+function stopTimer() {
     clearInterval(timerInterval);
-    timerInterval = setInterval(() => {
-        currentTime--;
-        renderTimer();
-        if (currentTime <= 0) {
-            gameOver();
-        }
-    }, 1000);
+    clearTimeout(resumeTimeout);
+    timerInterval = resumeTimeout = null;
+}
+
+function tick() {
+    lastTickAt = Date.now();
+    currentTime--;
+    renderTimer();
+    if (currentTime <= 0) {
+        gameOver();
+    } else if (currentTime <= 10) {
+        nativeHook("tick", currentTime);
+    }
+}
+
+/**
+ * Starts the countdown. After a pause, the first tick comes after what was
+ * left of the interrupted second, so pausing never gains or loses time.
+ * @param {number} [firstTickIn=1000] Milliseconds until the first tick
+ */
+function startTimer(firstTickIn = 1000) {
+    stopTimer();
+    lastTickAt = Date.now() - (1000 - firstTickIn);
+    resumeTimeout = setTimeout(() => {
+        resumeTimeout = null;
+        tick();
+        if (state === "playing") timerInterval = setInterval(tick, 1000);
+    }, firstTickIn);
+}
+
+function setPausedOverlay(paused) {
+    pausedOverlay.hidden = !paused;
+    gridContainer.classList.toggle("is-paused", paused);
+}
+
+/** Pauses a running game (tab hidden, or the app going to the background). */
+function pauseGame() {
+    if (state !== "playing") return;
+    msIntoSecond = Math.min(Date.now() - lastTickAt, 999);
+    stopTimer();
+    state = "paused";
+    setPausedOverlay(true);
+}
+
+function resumeGame() {
+    if (state !== "paused") return;
+    state = "playing";
+    setPausedOverlay(false);
+    startTimer(1000 - msIntoSecond);
+}
+
+/** Leaves the game for the start screen (used by the app's back button). */
+function quitGame() {
+    stopTimer();
+    setPausedOverlay(false);
+    state = "start";
+    showScreen("start-screen");
 }
 
 function gameOver() {
-    clearInterval(timerInterval);
+    stopTimer();
+    state = "over";
+    nativeHook("gameOver", score);
+
+    const isNewBest = storeReady && score > bestScore;
+    if (isNewBest) {
+        bestScore = score;
+        store.set("best", bestScore);
+        nativeHook("newBest", score);
+    }
+    gameOverTag.hidden = isNewBest;
+    newBestTag.hidden = !isNewBest;
+
     finalScoreDisplay.textContent = score;
+    bestScoreDisplay.textContent = bestScore;
     showScreen("game-over-screen");
 }
 
 startButton.addEventListener("click", startGame);
 restartButton.addEventListener("click", startGame);
+resumeButton.addEventListener("click", resumeGame);
+
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pauseGame();
+});
+
+/* For the iOS / Android app (back button, going to the background). */
+window.ColorGame = {
+    pause: pauseGame,
+    resume: resumeGame,
+    quit: quitGame,
+    state: () => state,
+};

@@ -26,6 +26,8 @@
                 document.documentElement.setAttribute("data-theme", t);
             })();
         </script>
+        <script src="/js/platform.js"></script>
+        <script src="/js/store.js"></script>
         <link
             rel="preload"
             href="/fonts/syne-latin-700-normal.woff2"
@@ -155,13 +157,34 @@
                     </div>
                 </div>
 
-                <div id="grid-container"></div>
+                <div class="board">
+                    <div id="grid-container"></div>
+                    <div id="paused-overlay" class="paused" hidden>
+                        <p class="tag" data-i18n="paused">Paused</p>
+                        <button
+                            type="button"
+                            id="resume-button"
+                            class="btn"
+                            data-i18n="resume-btn">
+                            Resume
+                        </button>
+                    </div>
+                </div>
             </section>
 
             <section id="game-over-screen" class="screen">
-                <p class="tag" data-i18n="game-over">Game Over</p>
+                <p class="tag" id="game-over-tag" data-i18n="game-over">
+                    Game Over
+                </p>
+                <p class="tag" id="new-best-tag" data-i18n="new-best" hidden>
+                    New best!
+                </p>
                 <p class="lede" data-i18n="go-desc">Your final score is:</p>
                 <h2 id="final-score" class="score-big">0</h2>
+                <p class="best">
+                    <span data-i18n="best">Best</span> ·
+                    <span id="best-score">0</span>
+                </p>
                 <div class="actions">
                     <button
                         type="button"

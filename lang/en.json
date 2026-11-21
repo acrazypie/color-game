@@ -5,5 +5,9 @@
     "timer-g": "Time",
     "game-over": "Game Over",
     "go-desc": "Your final score is:",
-    "retry-btn": "Retry"
+    "retry-btn": "Retry",
+    "paused": "Paused",
+    "resume-btn": "Resume",
+    "best": "Best",
+    "new-best": "New best!"
 }

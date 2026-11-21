@@ -5,5 +5,9 @@
     "timer-g": "時間",
     "game-over": "ゲームオーバー",
     "go-desc": "最終スコア:",
-    "retry-btn": "もう一度"
+    "retry-btn": "もう一度",
+    "paused": "一時停止中",
+    "resume-btn": "再開",
+    "best": "ベスト",
+    "new-best": "新記録！"
 }

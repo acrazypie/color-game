@@ -5,5 +5,9 @@
     "timer-g": "Zeit",
     "game-over": "Spiel beendet",
     "go-desc": "Deine Endpunktzahl ist:",
-    "retry-btn": "Erneut versuchen"
+    "retry-btn": "Erneut versuchen",
+    "paused": "Pausiert",
+    "resume-btn": "Weiter",
+    "best": "Rekord",
+    "new-best": "Neuer Rekord!"
 }

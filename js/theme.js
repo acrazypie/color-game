@@ -1,10 +1,21 @@
 /* The initial theme is set by the inline script in <head> (saved choice, else system). */
 function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
-    try {
-        localStorage.setItem("theme", theme);
-    } catch (e) {}
+    window.ColorStore.set("theme", theme);
 }
+
+/* In the app, saved values arrive a moment later than the <head> script ran
+   (it reads a localStorage copy): re-apply the saved theme if it differs.
+   In a browser this finds the same theme and changes nothing. */
+window.ColorStore.whenReady(() => {
+    const saved = window.ColorStore.get("theme");
+    if (
+        (saved === "light" || saved === "dark") &&
+        saved !== document.documentElement.getAttribute("data-theme")
+    ) {
+        document.documentElement.setAttribute("data-theme", saved);
+    }
+});
 
 function toggleTheme(event) {
     const current =

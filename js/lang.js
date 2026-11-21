@@ -43,26 +43,23 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // --- Apply saved language on load ---
-    let savedLang = null;
-    try {
-        savedLang = localStorage.getItem("lang");
-    } catch (e) {}
-    const browserLang = (navigator.language || "en").split("-")[0];
-    setLanguage(
-        SUPPORTED_LANGS.includes(savedLang)
-            ? savedLang
-            : SUPPORTED_LANGS.includes(browserLang)
-              ? browserLang
-              : "en",
-    );
+    // --- Apply saved language on load (once the app's storage is ready) ---
+    window.ColorStore.whenReady(() => {
+        const savedLang = window.ColorStore.get("lang");
+        const browserLang = (navigator.language || "en").split("-")[0];
+        setLanguage(
+            SUPPORTED_LANGS.includes(savedLang)
+                ? savedLang
+                : SUPPORTED_LANGS.includes(browserLang)
+                  ? browserLang
+                  : "en",
+        );
+    });
 });
 
 // --- Set language globally ---
 async function setLanguage(lang) {
-    try {
-        localStorage.setItem("lang", lang);
-    } catch (e) {}
+    window.ColorStore.set("lang", lang);
     document.documentElement.setAttribute("lang", lang);
 
     const current = document.getElementById("lang-current");

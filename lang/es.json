@@ -5,5 +5,9 @@
     "timer-g": "Tiempo",
     "game-over": "Fin del juego",
     "go-desc": "Tu puntuación final es:",
-    "retry-btn": "Reintentar"
+    "retry-btn": "Reintentar",
+    "paused": "En pausa",
+    "resume-btn": "Continuar",
+    "best": "Récord",
+    "new-best": "¡Nuevo récord!"
 }
