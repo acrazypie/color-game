@@ -1,5 +1,5 @@
 /* Color Game — the family style (see the handoff: tokens, Syne titles, pill buttons,
-   hairlines). The accent stays green (the portfolio's green). Mobile first. */
+   hairlines). The accent is teal, matching the app icon. Mobile first. */
 
 /* Syne is hosted here (SIL Open Font License, see /fonts) so no third party sees visitors.
    Interface text uses the system font stack. */
@@ -15,9 +15,9 @@
     --text: #efefef;
     --mid: #9a9aa2;
     --dim: #6a6a72;
-    --accent: #4ade80;
+    --accent: #2dd4bf;
     --accent-ink: #0a0a0a;
-    --accent-lo: rgba(74, 222, 128, 0.14);
+    --accent-lo: rgba(45, 212, 191, 0.14);
     --ink: #efefef;
     --on-ink: #141414;
     --warn: #ff6b8a;
@@ -40,9 +40,9 @@
     --text: #1b1b1b;
     --mid: #6b6b70;
     --dim: #9a9aa0;
-    --accent: #2d9d4f;
+    --accent: #0a7068;
     --accent-ink: #ffffff;
-    --accent-lo: rgba(45, 157, 79, 0.1);
+    --accent-lo: rgba(10, 112, 104, 0.1);
     --ink: #1b1b1b;
     --on-ink: #f0eee8;
     --warn: #c2315a;
