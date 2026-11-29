@@ -34,12 +34,6 @@
             as="font"
             type="font/woff2"
             crossorigin />
-        <link
-            rel="preload"
-            href="/fonts/dm-mono-latin-400-normal.woff2"
-            as="font"
-            type="font/woff2"
-            crossorigin />
         <link rel="stylesheet" href="/css/style.css" />
         <script src="/js/lang.js" defer></script>
         <script src="/js/theme.js" defer></script>
@@ -124,7 +118,7 @@
             <section id="start-screen" class="screen active">
                 <p class="tag">a game by egenesio</p>
                 <h1 class="title">
-                    <span>Color</span><span class="accent">Game</span>
+                    <span>Color</span><span class="accent">Game.</span>
                 </h1>
                 <p class="lede" data-i18n="start-desc">
                     Find the different color!
@@ -160,14 +154,16 @@
                 <div class="board">
                     <div id="grid-container"></div>
                     <div id="paused-overlay" class="paused" hidden>
-                        <p class="tag" data-i18n="paused">Paused</p>
-                        <button
-                            type="button"
-                            id="resume-button"
-                            class="btn"
-                            data-i18n="resume-btn">
-                            Resume
-                        </button>
+                        <div class="paused__card">
+                            <p class="tag" data-i18n="paused">Paused</p>
+                            <button
+                                type="button"
+                                id="resume-button"
+                                class="btn"
+                                data-i18n="resume-btn">
+                                Resume
+                            </button>
+                        </div>
                     </div>
                 </div>
             </section>
